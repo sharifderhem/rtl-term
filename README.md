@@ -46,17 +46,20 @@ Unicode database and tested against `python-bidi` and `arabic-reshaper`.
 
 ## Install
 
-```
-pipx install git+https://github.com/sharifderhem/rtl-term
-```
-
-Without pipx (Debian/Ubuntu: `sudo apt install pipx`), any venv works:
+One command, no sudo:
 
 ```
-python3 -m venv ~/.local/share/rtl-term
-~/.local/share/rtl-term/bin/pip install git+https://github.com/sharifderhem/rtl-term
-ln -s ~/.local/share/rtl-term/bin/rtl ~/.local/bin/rtl
+curl -fsSL https://raw.githubusercontent.com/sharifderhem/rtl-term/master/install.sh | sh
 ```
+
+Run it again to upgrade. To remove:
+
+```
+curl -fsSL https://raw.githubusercontent.com/sharifderhem/rtl-term/master/install.sh | sh -s -- --uninstall
+```
+
+Needs `python3` (on Debian/Ubuntu also `python3-venv`). Prefer pipx?
+`pipx install git+https://github.com/sharifderhem/rtl-term`
 
 ### Make it automatic in VS Code
 
