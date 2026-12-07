@@ -19,6 +19,9 @@ classifiers = [
   "Natural Language :: Arabic",
 ]
 
+[project.urls]
+Homepage = "https://github.com/sharifderhem/rtl-term"
+
 [project.scripts]
 rtl = "rtl_term.cli:main"
 

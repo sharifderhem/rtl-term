@@ -1,8 +1,9 @@
 # rtl-term
 
-Read Arabic, Persian and Hebrew correctly in **any** terminal program: AI coding
-agents (Claude Code, Codex, opencode, ...), shells, TUIs, in any terminal
-(VS Code, GNOME Terminal, xterm, ...).
+Read Arabic, Persian and Hebrew correctly in **any** terminal program: any AI
+coding agent (Claude Code, Codex, Kimi, opencode, Gemini, Aider, ...), shells,
+TUIs, in any terminal (VS Code, GNOME Terminal, xterm, ...). It does not know or
+care which program is running: it fixes what the program draws on the screen.
 
 ```
 rtl claude
@@ -46,7 +47,15 @@ Unicode database and tested against `python-bidi` and `arabic-reshaper`.
 ## Install
 
 ```
-pipx install git+https://github.com/<you>/rtl-term     # or: pip install --user .
+pipx install git+https://github.com/sharifderhem/rtl-term
+```
+
+Without pipx (Debian/Ubuntu: `sudo apt install pipx`), any venv works:
+
+```
+python3 -m venv ~/.local/share/rtl-term
+~/.local/share/rtl-term/bin/pip install git+https://github.com/sharifderhem/rtl-term
+ln -s ~/.local/share/rtl-term/bin/rtl ~/.local/bin/rtl
 ```
 
 ### Make it automatic in VS Code
