@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rtl-term"
+version = "0.1.0"
+description = "Show Arabic, Persian and Hebrew right-to-left in any terminal program (AI agents, shells, TUIs)"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+dependencies = ["pyte>=0.8.1"]
+keywords = ["rtl", "bidi", "arabic", "hebrew", "persian", "terminal", "claude-code", "codex"]
+classifiers = [
+  "Environment :: Console",
+  "Operating System :: POSIX",
+  "Programming Language :: Python :: 3",
+  "Topic :: Terminals",
+  "Natural Language :: Arabic",
+]
+
+[project.scripts]
+rtl = "rtl_term.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
