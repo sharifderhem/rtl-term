@@ -5,10 +5,11 @@ coding agent (Claude Code, Codex, Kimi, opencode, Gemini, Aider, ...), shells,
 TUIs, in any terminal (VS Code, GNOME Terminal, xterm, ...). It does not know or
 care which program is running: it fixes what the program draws on the screen.
 
+Install once, then just open a new terminal: everything you run there is fixed
+automatically. Nothing to configure per agent, nothing to type.
+
 ```
-rtl claude
-rtl codex
-rtl            # wraps your whole shell: everything you run inside is fixed
+curl -fsSL https://raw.githubusercontent.com/sharifderhem/rtl-term/master/install.sh | sh
 ```
 
 ## The problem
@@ -61,18 +62,21 @@ curl -fsSL https://raw.githubusercontent.com/sharifderhem/rtl-term/master/instal
 Needs `python3` (on Debian/Ubuntu also `python3-venv`). Prefer pipx?
 `pipx install git+https://github.com/sharifderhem/rtl-term`
 
-### Make it automatic in VS Code
+### Automatic mode
 
-`settings.json`:
+The installer turns it on: every new interactive terminal (VS Code, GNOME
+Terminal, any other) starts inside `rtl`. It adds a small marked block to
+`~/.bashrc` / `~/.zshrc`; scripts, pipes and agents' own command shells are
+not affected.
 
-```json
-"terminal.integrated.profiles.linux": {
-  "bash (rtl)": { "path": "rtl", "args": ["bash"] }
-},
-"terminal.integrated.defaultProfile.linux": "bash (rtl)"
+```
+rtl --auto off       # back to normal terminals
+rtl --auto on
+rtl --auto status
+RTL_TERM_OFF=1 bash  # one plain shell, just this once
 ```
 
-Or per agent: `alias claude='rtl claude'`.
+Without automatic mode, wrap a single program: `rtl claude`, `rtl kimi`.
 
 ## Usage notes
 
@@ -92,6 +96,8 @@ Or per agent: `alias claude='rtl claude'`.
 - The joined "لا" ligature uses one cell instead of two; the freed cell is
   padded with a space.
 - Linux and macOS only (uses a pty).
+- In automatic mode, VS Code's shell integration (command decorations) is not
+  active inside the wrapped shell.
 
 ## Development
 

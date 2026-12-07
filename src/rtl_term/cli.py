@@ -1,6 +1,8 @@
 """rtl: run any terminal program with Arabic/Hebrew/Persian shown right-to-left.
 
-Usage:  rtl [--order auto|logical|visual] <command> [args...]
+Usage:  rtl --auto on       every new terminal runs inside rtl (recommended)
+        rtl --auto off|status
+        rtl [--order auto|logical|visual] <command> [args...]
         rtl claude,  rtl codex,  rtl bash,  rtl   (no command: your $SHELL)
 
 --order  How the program writes RTL text. "auto" (default) detects it per
@@ -61,6 +63,9 @@ def main(argv=None):
     if argv and argv[0] in ("-V", "--version"):
         print("rtl", __version__)
         return 0
+    if argv and argv[0] == "--auto":
+        from . import auto
+        return auto.main(argv[1] if len(argv) > 1 else "")
     order = os.environ.get("RTL_ORDER", "auto")
     while argv and argv[0].startswith("--order"):
         opt = argv.pop(0)
@@ -112,6 +117,7 @@ def main(argv=None):
     old_winch = signal.signal(signal.SIGWINCH, on_winch)
     tty.setraw(stdin)
     prefix = False
+    broken = False
     try:
         while True:
             timeout = 0.05 if proc.held else None
@@ -120,7 +126,10 @@ def main(argv=None):
             except InterruptedError:
                 continue
             if not ready and proc.held:
-                _write_all(stdout, proc.flush_held())
+                try:
+                    _write_all(stdout, proc.flush_held())
+                except Exception:
+                    broken = True
                 continue
             if wake_r in ready:
                 os.read(wake_r, 64)
@@ -136,7 +145,15 @@ def main(argv=None):
                     data = b""
                 if not data:
                     break
-                _write_all(stdout, proc.feed(data))
+                if broken:
+                    _write_all(stdout, data)
+                    continue
+                try:
+                    fixed = proc.feed(data)
+                except Exception:  # never take the terminal down: pass through
+                    broken = True
+                    fixed = proc.held + data
+                _write_all(stdout, fixed)
             if stdin in ready:
                 data = os.read(stdin, 4096)
                 if not data:

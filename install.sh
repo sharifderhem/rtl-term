@@ -1,8 +1,9 @@
 #!/bin/sh
 # rtl-term installer:  curl -fsSL https://raw.githubusercontent.com/sharifderhem/rtl-term/master/install.sh | sh
 # Uninstall:           curl -fsSL https://raw.githubusercontent.com/sharifderhem/rtl-term/master/install.sh | sh -s -- --uninstall
-# Installs into ~/.local/share/rtl-term (its own Python environment) and puts
-# the `rtl` command in ~/.local/bin. No sudo needed. Run again to upgrade.
+# Installs into ~/.local/share/rtl-term (its own Python environment), puts the
+# `rtl` command in ~/.local/bin and turns on automatic mode (every new terminal
+# runs inside rtl; skip with RTL_NO_AUTO=1). No sudo needed. Run again to upgrade.
 set -e
 
 REPO="https://github.com/sharifderhem/rtl-term/archive/refs/heads/master.tar.gz"
@@ -13,6 +14,7 @@ say() { printf '%s\n' "$*"; }
 die() { printf 'rtl-term: %s\n' "$*" >&2; exit 1; }
 
 if [ "${1:-}" = "--uninstall" ]; then
+    [ -x "$DIR/bin/rtl" ] && "$DIR/bin/rtl" --auto off || true
     rm -rf "$DIR"
     [ -L "$BIN/rtl" ] && rm -f "$BIN/rtl"
     say "rtl-term removed."
@@ -36,6 +38,9 @@ mkdir -p "$BIN"
 ln -sf "$DIR/bin/rtl" "$BIN/rtl"
 
 say "Installed: $("$BIN/rtl" --version)"
+if [ -z "${RTL_NO_AUTO:-}" ]; then
+    "$BIN/rtl" --auto on
+fi
 case ":$PATH:" in
     *":$BIN:"*) ;;
     *) say ""
@@ -43,4 +48,5 @@ case ":$PATH:" in
        say "    echo 'export PATH=\"\$HOME/.local/bin:\$PATH\"' >> ~/.bashrc" ;;
 esac
 say ""
-say "Use it:   rtl claude   |   rtl kimi   |   rtl codex   |   rtl   (wraps your shell)"
+say "Done. Open a new terminal: Arabic shows right-to-left in everything you run there"
+say "(claude, kimi, codex, ...). Turn off: rtl --auto off   Turn on: rtl --auto on"
