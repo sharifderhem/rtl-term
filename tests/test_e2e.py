@@ -189,3 +189,20 @@ def test_forced_order_flag():
             break
     _, status = os.waitpid(pid, 0)
     assert os.waitstatus_to_exitcode(status) == 2
+
+
+def test_keyboard_mode_codes_do_not_underline():
+    # Claude Code sends "ESC [ > 4 ; 2 m" (keyboard mode) in real terminals;
+    # pyte reads it as "underline on", which rtl then copied to the terminal.
+    t = run(textwrap.dedent("""
+        import sys
+        w = sys.stdout.write
+        w("\\x1b[>4;2m\\x1b[>1u\\x1b[?4m")
+        w("hello world\\r\\n")
+        w("مرحبا بالعالم\\r\\n")
+        w("more english text\\r\\n")
+    """))
+    lines = screen_lines(t)
+    assert lines[1] == visual("مرحبا بالعالم")
+    underlined = [(y, x) for y in range(ROWS) for x, c in t.buffer[y].items() if c.underscore]
+    assert not underlined

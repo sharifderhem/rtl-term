@@ -38,6 +38,13 @@ _TOKEN = re.compile(
 )
 
 
+# Terminal settings and queries with a private marker (keyboard modes like
+# "ESC [ > 4 ; 2 m", version/attribute queries, "ESC [ ? 4 m"...). They never
+# change the screen contents, but pyte misreads some of them, e.g. as
+# "underline on". They still go to the real terminal; only the copy skips them.
+_SETTINGS_ONLY = re.compile(rb"\x1b\[(?:[<=>]|\?[\x30-\x3f]*[\x20-\x2f]*[^hl\x30-\x3f\x20-\x2f])")
+
+
 def _utf8_tail(data):
     """Length of an incomplete UTF-8 sequence at the end of data."""
     for back in range(1, min(4, len(data)) + 1):
@@ -148,6 +155,7 @@ class Processor:
         self.held = b""
         out = bytearray()
         pending = bytearray()  # forwarded bytes not yet fed to the screen
+        shadow = bytearray()   # the same bytes minus what the copy must skip
         pos = 0
         n = len(buf)
         while pos < n:
@@ -163,12 +171,15 @@ class Processor:
                     self.held = chunk[-tail:]
                     chunk = chunk[:-tail]
             if kind in ("lf", "idx") and self.enabled:
-                self._feed(pending, out)
+                self._feed(pending, out, shadow)
                 pending = bytearray()
+                shadow = bytearray()
                 self._fix_scrolling_row(out)
             pending += chunk
+            if not (kind == "csi" and _SETTINGS_ONLY.match(chunk)):
+                shadow += chunk
             pos = m.end()
-        self._feed(pending, out)
+        self._feed(pending, out, shadow)
         if self.enabled:
             self._fix_dirty_rows(out)
         return bytes(out)
@@ -180,10 +191,10 @@ class Processor:
         self._feed(data, out)
         return bytes(out)
 
-    def _feed(self, data, out):
+    def _feed(self, data, out, shadow=None):
         if data:
             out += data
-            self.stream.feed(bytes(data))
+            self.stream.feed(bytes(data if shadow is None else shadow))
 
     # -- patching --------------------------------------------------------
 
