@@ -20,6 +20,9 @@ from .render import OrderState, draw_units, logical_span, row_has_rtl, rtl_spans
 
 _ALT_SCREEN_MODES = (47, 1047, 1049)
 
+# Tokens of the output stream. The plain-ESC rule must not accept the
+# introducers of longer sequences (ESC [ ] P X ^ _), or a sequence split across
+# two reads would be taken as complete and we would draw inside it.
 # Tokens of the output stream. Anything that does not match at the current
 # position is an incomplete escape sequence held back until more bytes come.
 _TOKEN = re.compile(
@@ -28,7 +31,7 @@ _TOKEN = re.compile(
   | (?P<idx>\x1b[DE])
   | (?P<str>\x1b[\]P_^X].*?(?:\x07|\x1b\\))
   | (?P<csi>\x1b\[[\x30-\x3f]*[\x20-\x2f]*[\x40-\x7e])
-  | (?P<esc>\x1b[\x20-\x2f]*[\x30-\x7e])
+  | (?P<esc>\x1b[\x20-\x2f]*[\x30-\x4f\x51-\x57\x59\x5a\x5c\x60-\x7e])
   | (?P<text>[^\x1b\n\x0b\x0c]+)
     """,
     re.VERBOSE | re.DOTALL,

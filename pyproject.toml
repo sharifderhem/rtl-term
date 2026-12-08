@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rtl-term"
-version = "0.1.0"
+version = "0.1.1"
 description = "Show Arabic, Persian and Hebrew right-to-left in any terminal program (AI agents, shells, TUIs)"
 readme = "README.md"
 requires-python = ">=3.8"
